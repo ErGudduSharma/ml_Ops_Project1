@@ -1,0 +1,50 @@
+STEP-BY-STEP WORKFLOW OF THE ML PROJECT
+
+1. PROBLEM DEFINITION
+   - Objective: Build a binary classification model (0 vs 1).
+   - Constraint: Must be modular and handle class imbalance.
+
+2. DATA INGESTION (src/data_ingestion.py)
+   - Function: `load_data()`
+     - Generates synthetic data using `make_classification`.
+     - Simulates real-world issues: Noise, redundancy, and Class Imbalance (70% vs 30%).
+     - Injects artificial missing values to test robustness.
+   - Function: `split_data()`
+     - Splits data into Training (80%) and Testing (20%) sets.
+     - Saves raw CSV files to `data/` folder to ensure reproducibility.
+
+3. DATA PREPROCESSING (src/data_preprocessing.py)
+   - Goal: Convert raw data into mathematical inputs.
+   - Pipeline Construction:
+     - Numerical Features: Filled missing values with Median -> Scaled using StandardScaler.
+     - Categorical Features: (Ready for OneHotEncoding if needed).
+   - Handling Imbalance:
+     - Applied SMOTE (Synthetic Minority Over-sampling Technique) only on Training data.
+   - Result: A clean, balanced feature set ready for training.
+
+4. MODEL TRAINING (src/model_training.py)
+   - Goal: Find the best algorithm.
+   - Models Tested:
+     1. Logistic Regression (Baseline)
+     2. Random Forest (Ensemble Bagging)
+     3. XGBoost (Gradient Boosting)
+     4. Support Vector Classifier (SVC)
+   - Hyperparameter Tuning:
+     - Used `GridSearchCV` with 5-Fold Cross-Validation.
+     - Tested different parameters (e.g., Tree Depth, Regularization Strength).
+     - Result: The best performing model is saved to `models/best_model.joblib`.
+
+5. MODEL EVALUATION (src/model_evaluation.py)
+   - Goal: Unbiased assessment.
+   - Metrics Calculated: Accuracy, Precision, Recall, F1-Score, ROC-AUC.
+   - Overfitting Check:
+     - Compares Training Score vs Test Score.
+     - Gap < 5% = Good Generalization.
+     - Gap > 10% = High Overfitting Risk.
+
+6. PREDICTION (src/prediction.py)
+   - Goal: Real-world usage.
+   - Process:
+     - Loads the saved model and preprocessor artifacts.
+     - Transforms new input using the PRE-LEARNED preprocessor.
+     - Generates a prediction (0 or 1).
